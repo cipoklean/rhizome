@@ -1326,11 +1326,13 @@ export default function ExecutePanel({
           <h4>Connect wallet</h4>
           <p>We never see your keys. Your wallet does the hiding.</p>
             <div className="controls" style={{ marginTop: 0 }}>
-              <label className="field">
+              <div style={{ display: "grid", gap: 16, gridTemplateColumns: "1fr 1fr", alignItems: "start" }}>
+                <label className="field">
                 Wait before vault
                 <select
                   value={String(WAIT_OPTIONS.includes(waitBlocks) ? waitBlocks : NOTE_MATURITY_BLOCKS)}
                   onChange={(e) => setWaitBlocks(Number(e.target.value))}
+                  style={{ width: "100%" }}
                 >
                   {WAIT_OPTIONS.map((b) => (
                     <option key={b} value={String(b)}>
@@ -1342,46 +1344,73 @@ export default function ExecutePanel({
                   ))}
                 </select>
               </label>
-              {delay?.verdict === "delay-earns-it" && !isRehearsal && delayBlocks < measuredDelayBlocks && (
-                <p className="status" style={{ marginTop: 6, maxWidth: 340 }}>
-                  Timing model suggests {formatWaitLabel(measuredDelayBlocks, secondsPerBlock)} for
-                  cover; you chose {formatWaitLabel(delayBlocks, secondsPerBlock)}. Shorter waits
-                  mean thinner cover — your call.
+              {/* current block line directly beneath the wait select */}
+              {block != null && (
+                <p className="status" style={{ margin: 0, fontSize: 11 }}>
+                  Current block {block.toLocaleString()} · wait {formatWaitLabel(delayBlocks, secondsPerBlock)}
                 </p>
               )}
+                {/* timing-model paragraph, right column */}
+                <div style={{ marginTop: 14 }}>
+                {isRehearsal && (
+                  <p className="status" style={{ margin: 0, color: "var(--orange)", fontSize: 12, direction: "ltr" }}>
+                    Quick test skips the real wait; don&apos;t use it on mainnet.
+                  </p>
+                )}
+                {delay?.verdict === "delay-earns-it" && !isRehearsal && delayBlocks < measuredDelayBlocks && (
+                  <p className="status" style={{ margin: 0, fontSize: 12, direction: "ltr" }}>
+                    Timing model suggests {formatWaitLabel(measuredDelayBlocks, secondsPerBlock)} for
+                    cover; you chose {formatWaitLabel(delayBlocks, secondsPerBlock)}. Shorter waits
+                    mean thinner cover — your call.
+                  </p>
+                )}
+                </div>
+              </div>
+
+              {/* wallet buttons: one horizontal group, equal widths */}
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 10, marginTop: 6 }}>
               {!wallets && (
                 <button type="button" className="chip" onClick={discover} disabled={busy === "discover"}>
                   {busy === "discover" ? "looking…" : "Find wallets →"}
                 </button>
               )}
-              {wallets?.map((w) => (
-                <button
-                  key={w.name}
-                  type="button"
-                  className="chip"
-                  aria-pressed={ready}
-                  onClick={() => pick(w)}
-                  disabled={busy === "connect"}
-                >
-                  {busy === "connect" ? "connecting…" : ready ? `${w.name} ✓` : `Connect ${w.name}`}
-                </button>
-              ))}
-            </div>
-            {support && (
-              <div className="facts" style={{ marginTop: 12 }}>
-                <span className={`tag ${support.supported ? "hot" : ""}`}>wallet {support.versions.join(" / ") || "unknown"}</span>
-                <span className="tag">{support.supported ? "ready for private moves" : `needs API ${support.minimumVersion}`}</span>
-                {support.canQueryTxs != null && (
-                  <span className={`tag ${support.canQueryTxs ? "hot" : ""}`}>
-                    {support.canQueryTxs ? "can recover hashes" : "can't auto-recover txs"}
-                  </span>
-                )}
-                {account && <span className="tag">{account.address.slice(0, 10)}…</span>}
+              {wallets?.map((w) => {
+                const connected = Boolean(ready && selectedWallet === w);
+                return (
+                  <button
+                    key={w.name}
+                    type="button"
+                    className="chip"
+                    aria-pressed={connected}
+                    onClick={() => pick(w)}
+                    disabled={busy === "connect"}
+                  >
+                    {busy === "connect" ? "connecting…" : connected ? `${w.name} ✓` : `Connect ${w.name}`}
+                  </button>
+                );
+              })}
               </div>
-            )}
-            {wallets && !ready && <p className="status" style={{ marginTop: 8 }}>Approve Rhizome in your wallet to continue.</p>}
-            {block != null && <p className="status" style={{ marginTop: 6 }}>Current block {block.toLocaleString()} · wait {formatWaitLabel(delayBlocks, secondsPerBlock)}</p>}
-            {isRehearsal && <p className="status" style={{ marginTop: 6, color: "var(--orange)" }}>Quick test skips the real wait; don&apos;t use it on mainnet.</p>}
+
+              {/* status chips: one left-aligned row under the buttons */}
+              {support && (
+                <div className="facts" style={{ marginTop: 14, display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+                  <span className={`tag ${support.supported ? "hot" : ""}`} title={`Wallet API versions reported by this wallet: ${support.versions.join(", ") || "unknown"}. STRK20 private DeFi requires Wallet API ${support.minimumVersion} or newer. ${support.supported ? "This wallet reports a supported version." : "This wallet does not report a supported version; its private-balance (STRK20) operations will not work."}`}>
+                    wallet {support.versions.join(" / ") || "unknown"}
+                  </span>
+                  <span className={`tag ${support.supported ? "hot" : ""}`}>
+                    {support.supported ? "ready for private moves" : `needs API ${support.minimumVersion}`}
+                  </span>
+                  {support.canQueryTxs != null && (
+                    <span className={`tag ${support.canQueryTxs ? "hot" : ""}`} title={support.canQueryTxs ? "Wallet can query past STRK20 transactions — the app can auto-recover a missing tx hash." : "Wallet cannot query past STRK20 transactions — if a submission answer is lost, you must paste the explorer hash manually."}>
+                      {support.canQueryTxs ? "can recover hashes" : "can't auto-recover txs"}
+                    </span>
+                  )}
+                  {account && <span className="tag">{account.address.slice(0, 10)}…</span>}
+                </div>
+              )}
+              {wallets && !ready && <p className="status" style={{ marginTop: 10, direction: "ltr" }}>Approve Rhizome in your wallet to continue.</p>}
+              {isRehearsal && <p className="status" style={{ marginTop: 6, color: "var(--orange)", direction: "ltr", fontSize: 11 }}>Quick test skips the real wait; don&apos;t use it on mainnet.</p>}
+            </div>
           </div>
         </div>
 
