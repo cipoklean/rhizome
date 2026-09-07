@@ -1,4 +1,6 @@
 {
+  "demo_video": "https://youtu.be/drGhS2cTsMY",
+  "demo_url": "https://rhizome-indol.vercel.app",
   "contracts": [
     {
       "name": "RhizomeVesuAnonymizer (mainnet)",
@@ -18,13 +20,29 @@
     }
   ],
   "transactions": [
-    "0x1ce75a2736e64d7bd933765d3e2f0c1af944664139636f6ec9b603865efc4ca",
-    "0x75d453d30b5866a5643d8e7706b2a5a270bfa0ce1cd8a5ec20ddde6bc1cb8b7",
-    "0x3a770fe0820dcf2aae8d9c666583c9582ed99a140aae128a0d1f5ff2fc965d0"
+    {
+      "hash": "0x1ce75a2736e64d7bd933765d3e2f0c1af944664139636f6ec9b603865efc4ca",
+      "network": "mainnet",
+      "block": 14149219,
+      "status": "SUCCEEDED",
+      "note": "First mainnet hide (15 STRK leg) — real STRK shielded into the privacy pool through the app's own anonymizer. Fee paid from the visible balance."
+    },
+    {
+      "hash": "0x75d453d30b5866a5643d8e7706b2a5a270bfa0ce1cd8a5ec20ddde6bc1cb8b7",
+      "network": "mainnet",
+      "block": 14149197,
+      "status": "SUCCEEDED",
+      "note": "Second tranche of the same plan. Landed SUCCEEDED on-chain even though the wallet UI misreported it as failed at the time, which drove the app's wallet-error reconciliation feature."
+    },
+    {
+      "hash": "0x3a770fe0820dcf2aae8d9c666583c9582ed99a140aae128a0d1f5ff2fc965d0",
+      "network": "mainnet",
+      "block": 14165469,
+      "status": "SUCCEEDED",
+      "note": "Biggest single-leg hide to date, executed end-to-end through the app: analysis, tranche plan, wait-out-delay, wallet STRK20 relay."
+    }
   ],
-  "demo_video": "",
-  "demo_url": "https://rhizome-indol.vercel.app",
   "x": "",
-  "readme": "",
-  "github": ""
+  "readme": "https://github.com/cipoklean/rhizome",
+  "github": "cipoklean/rhizome"
 }
